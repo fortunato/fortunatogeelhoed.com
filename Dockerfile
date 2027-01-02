@@ -4,7 +4,7 @@
 # output. Secrets are read from the environment at runtime, so none are ever baked in.
 
 # ---- build: produce the prerendered site (dist/) with the full toolchain ----
-FROM oven/bun:1.4@sha256:1d22548f177f4ff38e0c15baa3c2c46c6c2060ba2d1bc573bb4720b407548f1d AS build
+FROM oven/bun:1.5@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8 AS build
 WORKDIR /app
 COPY package.json bun.lock .bun-version ./
 RUN bun install --frozen-lockfile
@@ -28,7 +28,7 @@ FROM scratch AS sourcemaps
 COPY --from=build /app/maps /
 
 # ---- deps: production-only node_modules (no dev toolchain) ----
-FROM oven/bun:1.4@sha256:1d22548f177f4ff38e0c15baa3c2c46c6c2060ba2d1bc573bb4720b407548f1d AS deps
+FROM oven/bun:1.5@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8 AS deps
 WORKDIR /app
 COPY package.json bun.lock .bun-version ./
 # Workspace members' manifests must be present for the workspace install to resolve.
@@ -37,7 +37,7 @@ COPY scripts ./scripts
 RUN bun install --production --frozen-lockfile
 
 # ---- runtime: slim Bun with only production deps + the built site ----
-FROM oven/bun:1.4-slim@sha256:1846adf22496bd711036aae8be147e57bdebbaea2e5264e3e0b5af1db187d9a4 AS runtime
+FROM oven/bun:1.5-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 
